@@ -1,50 +1,47 @@
-# Welcome to your Expo app 👋
+# react-native-exify-android-ios-discrepancy
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Bug reproduction case for `Make`/`Model` returning `undefined` on Android with `@lodev09/react-native-exify@1.0.2`.
 
-## Get started
+## Prerequisites
 
-1. Install dependencies
+- Node.js
+- Android Studio (for the Android emulator) and/or Xcode (for the iOS simulator)
+- JDK 17+ and Android SDK configured for Android builds
 
-   ```bash
-   npm install
-   ```
+> **Note:** This app uses a native module (`@lodev09/react-native-exify`) and therefore **cannot run in Expo Go**. A local development build is required.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+npm install
+npx expo prebuild        # generates android/ and ios/ native folders
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Running on Android
 
-## Learn more
+```bash
+npx expo run:android     # builds and launches on a connected device or running emulator
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Running on iOS
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo run:ios         # builds and launches on a connected device or running simulator
+```
 
-## Join the community
+## How to reproduce
 
-Join our community of developers creating universal apps.
+1. Build and launch the app using the commands above.
+2. Tap **Pick Image** and select a photo taken with a DSLR or mirrorless camera (i.e. a file that contains `Make` and `Model` EXIF tags).
+3. Observe the JSON output on screen and in the Metro/logcat console.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Expected vs Actual
+
+| Field   | iOS (same file)                                    | Android     |
+| ------- | -------------------------------------------------- | ----------- |
+| `Make`  | `"NIKON CORPORATION"` (or equivalent camera brand) | `undefined` |
+| `Model` | `"NIKON D7200"` (or equivalent)                    | `undefined` |
+
+**Expected:** `Make` and `Model` should be populated on Android, matching the values returned on iOS for the same image file.
+
+**Actual:** `Make` and `Model` are `undefined` on Android even when the image file contains those EXIF tags.
